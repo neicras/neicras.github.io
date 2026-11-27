@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steam Deck · 連接 Tailscale</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1e1a24;color:#fff0d7;font:18px/1.45 system-ui,sans-serif}
+main{max-width:750px;padding:clamp(22px,5vw,55px) 22px;margin:auto}h1{font-size:clamp(26px,5vw,38px);margin:0 0 16px}
+p{margin:10px 0}button{font:inherit;font-weight:700;background:#ffde9c;color:#251a20;border:0;border-radius:9px;padding:16px 26px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #83d9bc;outline-offset:4px}#status{color:#a9ead6;min-height:1.5em}
+details{margin:18px 0}textarea{width:100%;height:9em;font:16px/1.5 monospace;background:#292331;color:#fff1d8;padding:9px}a{color:#ffde9c}
+</style>
+<main><h1>Steam Deck · 連接 Tailscale</h1>
+<p>喺部 Deck 嘅 Firefox 撳下面個掣，再切去 Konsole。按一下左扳機 L2 叫出右鍵選單，揀 <b>Paste／貼上</b>，撳 Enter。有鍵盤亦可以用 <b>Ctrl + Shift + V</b>。</p>
+<button id="copy" type="button">複製安裝同登入指令</button><p role="status" id="status"></p>
+<p>見到 <b>password for deck</b> 就喺 Konsole 輸入部 Deck 嘅本機密碼，撳 Enter。輸入時唔會顯示字。之後用手機掃 QR code，登入同 Mac 相同嘅 Tailscale 帳戶。</p>
+<p>呢行指令會安裝 Tailscale，並開啟 Tailscale SSH，俾獲准嘅裝置用 <code>deck</code> 帳戶連入。已經裝好嘅 Deck 會直接進入連線步驟。</p>
+<details id="details"><summary>查看或手動複製指令</summary>
+<textarea readonly id="command" aria-label="Konsole 指令" spellcheck="false">bash -c 'set -e; if [ ! -x /opt/tailscale/tailscale ]; then work=$(mktemp -d); git clone --quiet https://github.com/tailscale-dev/deck-tailscale.git "$work"; cd "$work"; git checkout --quiet 4691bb20d492ae9b2f5121c3eaf6e2dc1950e73f; sudo bash tailscale.sh; fi; sudo /opt/tailscale/tailscale up --operator=deck --ssh --qr'</textarea>
+</details><a href="https://github.com/tailscale-dev/deck-tailscale">安裝程式來源</a></main>
+<script>
+const button=document.querySelector('#copy'),box=document.querySelector('#command'),status=document.querySelector('#status');
+button.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(box.value.trim());status.textContent='已複製。切去 Konsole，貼上再撳 Enter。'}
+ catch{document.querySelector('#details').open=true;box.focus();box.select();status.textContent='已選取整行指令。用右鍵選單揀 Copy／複製。'}
+});
+</script></html>
